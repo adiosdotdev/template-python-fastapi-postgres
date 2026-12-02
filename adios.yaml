@@ -1,0 +1,20 @@
+type: api
+runtime:
+  name: python@3.13
+  health_path: /healthz
+  readiness_timeout_seconds: 120
+secrets:
+  POSTGRES_PASSWORD: secret://generate:32
+resources:
+  db:
+    template: postgres:16
+    type: database
+    database: fastapi
+    username: fastapi
+    password: secret://POSTGRES_PASSWORD
+dependency_cmd: python -m pip install -r requirements.txt
+test_cmd: python -m unittest discover -s tests
+start_cmd: python -m uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}
+env:
+  PORT: "8080"
+  DATABASE_URL: secret://DATABASE_URL
